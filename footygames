@@ -1,0 +1,56 @@
+using UnityEngine;
+using System.Collections;
+using TMPro; // ✅ nécessaire pour TMP_Text
+
+public class WaveSpawner : MonoBehaviour
+{
+    [SerializeField]
+    private Transform enemyPrefab;
+
+    [SerializeField]
+    private Transform spawnPoint;
+
+    [SerializeField]
+    private float timeBetweenWaves = 5f;
+
+    private float countdown = 5f;
+
+    [SerializeField]
+    private TMP_Text waveCountdownTimer; // ✅ TextMeshPro au lieu de Text
+
+    private int waveIndex = 1; // commence à 1 pour avoir une vague dès le début
+
+    void Update()
+    {
+        if (countdown <= 0f)
+        {
+            StartCoroutine(SpawnWave());
+            countdown = timeBetweenWaves;
+        }
+
+        countdown -= Time.deltaTime;
+
+        // ✅ affichage avec TextMeshPro
+        if (waveCountdownTimer != null)
+        {
+            waveCountdownTimer.text = Mathf.Floor(countdown).ToString();
+        }
+    }
+
+    IEnumerator SpawnWave()
+    {
+        for (int i = 0; i < waveIndex; i++)
+        {
+            SpawnEnemy();
+            yield return new WaitForSeconds(0.5f); // délai entre chaque ennemi
+        }
+
+        waveIndex++; // après avoir fini la vague, on augmente l’index
+    }
+
+    void SpawnEnemy()
+    {
+        Instantiate(enemyPrefab, spawnPoint.position, spawnPoint.rotation);
+    }
+}
+
